@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank Management System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #1e3c72;
+            --primary-light: #2a5298;
+            --accent-color: #ffd700;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #495057;
+            --text-color: #333;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            min-height: 100vh;
+            color: var(--text-color);
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .bank-logo {
+            width: 60px;
+            height: 60px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .login-form {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--medium-gray);
+            border-radius: var(--border-radius);
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .forgot-password a {
+            color: var(--primary-light);
+            text-decoration: none;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        /* Dashboard Styles */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+            background: var(--light-gray);
+        }
+
+        .dashboard.active {
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--primary-color);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            transition: var(--transition);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-right: 12px;
+        }
+
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 12px 25px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 4px solid transparent;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--accent-color);
+        }
+
+        .nav-item i {
+            width: 20px;
+            margin-right: 12px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            min-height: 100vh;
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .navbar-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            color: var(--dark-gray);
+            font-size: 18px;
+            transition: var(--transition);
+        }
+
+        .notification-icon:hover {
+            color: var(--primary-color);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Dashboard Content */
+        .dashboard-content {
+            padding: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-title {
+            font-size: 28px;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .page-subtitle {
+            color: var(--dark-gray);
+            font-size: 14px;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            border-left: 4px solid var(--accent-color);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, var(--accent-color), transparent);
+            opacity: 0.1;
+        }
+
+        .stat-card h3 {
+            color: var(--dark-gray);
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .stat-card .stat-change {
+            font-size: 12px;
+            color: var(--success-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-card .stat-change.negative {
+            color: var(--danger-color);
+        }
+
+        .stat-card .stat-change i {
+            margin-right: 5px;
+        }
+
+        /* Dashboard Sections */
+        .dashboard-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .btn-secondary {
+            background: var(--medium-gray);
+            color: var(--dark-gray);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+
+        /* Transaction Table */
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .transaction-table th,
+        .transaction-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--medium-gray);
+        }
+
+        .transaction-table th {
+            background: var(--light-gray);
+            font-weight: 600;
+            color: var(--dark-gray);
+            font-size: 14px;
+        }
+
+        .transaction-table td {
+            font-size: 14px;
+            color: var(--text-color);
+        }
+
+        .transaction-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .transaction-type {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .transaction-type.deposit {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .transaction-type.withdrawal {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .transaction-type.transfer {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .transaction-type.loan_payment {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            height: 300px;
+            background: var(--light-gray);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark-gray);
+            font-style: italic;
+            border: 2px dashed var(--medium-gray);
+        }
+
+        /* Loading States */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: var(--dark-gray);
+        }
+
+        .loading i {
+            margin-right: 10px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--dark-gray);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            color: var(--medium-gray);
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border: 1px solid;
+            display: flex;
+            align-items: center;
+        }
+
+        .alert i {
+            margin-right: 10px;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-color: #ffeaa7;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-color: #bee5eb;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                z-index: 1001;
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-content {
+                padding: 20px;
+            }
+
+            .transaction-table {
+                font-size: 12px;
+            }
+
+            .transaction-table th,
+            .transaction-table td {
+                padding: 8px;
+            }
+
+            .top-navbar {
+                padding: 15px 20px;
+            }
+
+            .navbar-title {
+                font-size: 18px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+
+        /* Mobile Menu Button */
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn {
+                display: block;
+            }
+        }
+
+        /* Page Content */
+        .page-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        .page-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        .mb-0 { margin-bottom: 0; }
+        .mb-1 { margin-bottom: 0.25rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-3 { margin-bottom: 1rem; }
+        .mt-0 { margin-top: 0; }
+        .mt-1 { margin-top: 0.25rem; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-3 { margin-top: 1rem; }
+
+        /* Scrollbar Styling */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="bank-logo">SB</div>
+                <h2>SecureBank</h2>
+                <p>Management System</p>
+            </div>
+            <form class="login-form" id="loginForm">
+                <div id="loginAlert"></div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" class="form-control" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-primary">Login</button>
+                <div class="forgot-password">
+                    <a href="#" id="forgotPassword">Forgot Password?</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardPage" class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">SB</div>
+                <div>
+                    <h4>SecureBank</h4>
+                    <small>Management Portal</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </div>
+                <div class="nav-item" data-page="accounts">
+                    <i class="fas fa-university"></i>
+                    Accounts
+                </div>
+                <div class="nav-item" data-page="transactions">
+                    <i class="fas fa-exchange-alt"></i>
+                    Transactions
+                </div>
+                <div class="nav-item" data-page="customers">
+                    <i class="fas fa-users"></i>
+                    Customers
+                </div>
+                <div class="nav-item" data-page="updates">
+                    <i class="fas fa-bell"></i>
+                    Updates
+                </div>
+                <div class="nav-item" data-page="settings">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </div>
+                <div class="nav-item" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="navbar-title">SecureBank Management System</div>
+                </div>
+                <div class="navbar-right">
+                    <div class="notification-icon" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </div>
+                    <span id="userGreeting">Welcome, Admin</span>
+                </div>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Dashboard Page -->
+                <div id="dashboardContent" class="page-content active">
+                    <div class="page-header">
+                        <h1 class="page-title">Dashboard</h1>
+                        <p class="page-subtitle">Overview of bank operations and key metrics</p>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Total Customers</h3>
+                            <div class="stat-value" id="totalCustomers">-</div>
+                            <div class="stat-change">
+                                <i class="fas fa-arrow-up"></i>
+                                +12.5% from last month
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Active Accounts</h3>
+                            <div class="stat-value" id="activeAccounts">-</div>
+                            <div class="stat-change">
+                                <i class="fas fa-arrow-up"></i>
+                                +8.3% from last month
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Total Deposits</h3>
+                            <div class="stat-value" id="totalDeposits">-</div>
+                            <div class="stat-change">
+                                <i class="fas fa-arrow-up"></i>
+                                +15.2% from last month
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Loans Given</h3>
+                            <div class="stat-value" id="loansGiven">-</div>
+                            <div class="stat-change negative">
+                                <i class="fas fa-arrow-down"></i>
+                                -2.1% from last month
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2 class="section-title">Recent Transactions</h2>
+                            <button class="btn-secondary" onclick="navigateToPage('transactions')">View All</button>
+                        </div>
+                        <div id="transactionsTableContainer">
+                            <div class="loading">
+                                <i class="fas fa-spinner"></i>
+                                Loading transactions...
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Section -->
+                    <div class="dashboard-section">
+                        <div class="section-header">
+                            <h2 class="section-title">Transaction Trends</h2>
+                            <button class="btn-secondary">Export Report</button>
+                        </div>
+                        <div class="chart-container">
+                            <div style="text-align: center;">
+                                <i class="fas fa-chart-line" style="font-size: 48px; color: var(--medium-gray); margin-bottom: 15px;"></i>
+                                <p>📊 Transaction trend chart will be displayed here<br>
+                                <small>(Chart integration with Chart.js or D3.js can be added)</small></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other Pages (Placeholder Content) -->
+                <div id="accountsContent" class="page-content">
+                    <div class="page-header">
+                        <h1 class="page-title">Accounts Management</h1>
+                        <p class="page-subtitle">Manage all bank accounts and customer relationships</p>
+                    </div>
+                    <div class="dashboard-section">
+                        <div class="empty-state">
+                            <i class="fas fa-university"></i>
+                            <h3>Accounts Management</h3>
+                            <p>Advanced account management features including account creation, balance management, and account status updates will be available here.</p>
+                            <div style="margin-top: 20px;">
+                                <button class="btn-secondary">Add New Account</button>
+                                <button class="btn-secondary" style="margin-left: 10px;">Search Accounts</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="transactionsContent" class="page-content">
+                    <div class="page-header">
+                        <h1 class="page-title">Transaction Management</h1>
+                        <p class="page-subtitle">View, process, and manage all banking transactions</p>
+                    </div>
+                    <div class="dashboard-section">
+                        <div class="empty-state">
+                            <i class="fas fa-exchange-alt"></i>
+                            <h3>Transaction Processing Center</h3>
+                            <p>Comprehensive transaction management including real-time processing, transaction history, dispute resolution, and automated reporting features.</p>
+                            <div style="margin-top: 20px;">
+                                <button class="btn-secondary">Process Transaction</button>
+                                <button class="btn-secondary" style="margin-left: 10px;">Export Data</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="customersContent" class="page-content">
+                    <div class="page-header">
+                        <h1 class="page-title">Customer Management</h1>
+                        <p class="page-subtitle">Manage customer profiles, KYC verification, and relationships</p>
+                    </div>
+                    <div class="dashboard-section">
+                        <div class="empty-state">
+                            <i class="fas fa-users"></i>
+                            <h3>Customer Relationship Management</h3>
+                            <p>Complete customer lifecycle management including onboarding, profile management, KYC verification, and customer service tools.</p>
+                            <div style="margin-top: 20px;">
+                                <button class="btn-secondary">Add Customer</button>
+                                <button class="btn-secondary" style="margin-left: 10px;">KYC Reviews</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="updatesContent" class="page-content">
+                    <div class="page-header">
+                        <h1 class="page-title">Updates & Announcements</h1>
+                        <p class="page-subtitle">System updates, policy changes, and important notices</p>
+                    </div>
+                    <div class="dashboard-section">
+                        <div class="empty-state">
+                            <i class="fas fa-bell"></i>
+                            <h3>System Communications</h3>
+                            <p>Centralized communication hub for system announcements, policy updates, maintenance schedules, and staff notifications.</p>
+                            <div style="margin-top: 20px;">
+                                <button class="btn-secondary">Create Announcement</button>
+                                <button class="btn-secondary" style="margin-left: 10px;">View Archive</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="settingsContent" class="page-content">
+                    <div class="page-header">
+                        <h1 class="page-title">System Settings</h1>
+                        <p class="page-subtitle">Configure system preferences and user account settings</p>
+                    </div>
+                    <div class="dashboard-section">
+                        <div class="empty-state">
+                            <i class="fas fa-cog"></i>
+                            <h3>Configuration Center</h3>
+                            <p>System configuration including user management, security settings, audit logs, and system preferences for optimal performance.</p>
+                            <div style="margin-top: 20px;">
+                                <button class="btn-secondary">User Management</button>
+                                <button class="btn-secondary" style="margin-left: 10px;">Security Settings</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Application State
+        let currentUser = null;
+        let currentPage = 'dashboard';
+
+        // DOM Elements
+        const loginPage = document.getElementById('loginPage');
+        const dashboardPage = document.getElementById('dashboardPage');
+        const loginForm = document.getElementById('loginForm');
+        const loginAlert = document.getElementById('loginAlert');
+        const forgotPasswordLink = document.getElementById('forgotPassword');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const navItems = document.querySelectorAll('.nav-item[data-page]');
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const sidebar = document.getElementById('sidebar');
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Check if user is already logged in
+            const token = localStorage.getItem('authToken');
+            const storedUser = localStorage.getItem('currentUser');
+            
+            if (token && storedUser) {
+                try {
+                    currentUser = JSON.parse(storedUser);
+                    showDashboard();
+                    loadDashboardData();
+                } catch (error) {
+                    localStorage.removeItem('authToken');
+                    localStorage.removeItem('currentUser');
+                    showLogin();
+                }
+            } else {
+                showLogin();
+            }
+
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            loginForm.addEventListener('submit', handleLogin);
+            forgotPasswordLink.addEventListener('click', handleForgotPassword);
+            logoutBtn.addEventListener('click', handleLogout);
+            mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const page = item.dataset.page;
+                    if (page) {
+                        navigateToPage(page);
+                    }
+                });
+            });
+
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!sidebar.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
+                    sidebar.classList.remove('mobile-open');
+                }
+            });
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        // Authentication Functions
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            loginAlert.innerHTML = '';
+
+            if (!username || !password) {
+                showAlert('Please enter both username and password', 'danger');
+                return;
+            }
+
+            try {
+                const submitBtn = e.target.querySelector('.btn-primary');
+                const originalText = submitBtn.textContent;
+                submitBtn.textContent = 'Logging in...';
+                submitBtn.disabled = true;
+
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentUser = data.user;
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    
+                    showAlert('Login successful! Redirecting...', 'success');
+                    
+                    setTimeout(() => {
+                        showDashboard();
+                        loadDashboardData();
+                    }, 1500);
+                } else {
+                    showAlert(data.error || 'Invalid username or password', 'danger');
+                }
+
+                submitBtn.textContent = originalText;
+                submitBtn.disabled = false;
+
+            } catch (error) {
+                console.error('Login error:', error);
+                showAlert('Connection error. Please check if the server is running.', 'danger');
+                
+                const submitBtn = e.target.querySelector('.btn-primary');
+                submitBtn.textContent = 'Login';
+                submitBtn.disabled = false;
+            }
+        }
+
+        function handleForgotPassword(e) {
+            e.preventDefault();
+            showAlert('Password reset functionality will be implemented. Please contact your administrator.', 'info');
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            currentPage = 'dashboard';
+            
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            
+            showLogin();
+            loginForm.reset();
+            loginAlert.innerHTML = '';
+            sidebar.classList.remove('mobile-open');
+        }
+
+        // Navigation Functions
+        function showLogin() {
+            loginPage.style.display = 'flex';
+            dashboardPage.classList.remove('active');
+        }
+
+        function showDashboard() {
+            loginPage.style.display = 'none';
+            dashboardPage.classList.add('active');
+            navigateToPage('dashboard');
+            
+            if (currentUser) {
+                const userGreeting = document.getElementById('userGreeting');
+                if (userGreeting) {
+                    userGreeting.textContent = `Welcome, ${currentUser.full_name || currentUser.username}`;
+                }
+            }
+        }
+
+        function navigateToPage(page) {
+            currentPage = page;
+            sidebar.classList.remove('mobile-open');
+
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.page === page) {
+                    item.classList.add('active');
+                }
+            });
+
+            const pageContents = document.querySelectorAll('.page-content');
+            pageContents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            const targetContent = document.getElementById(page + 'Content');
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
+
+            updatePageTitle(page);
+        }
+
+        function updatePageTitle(page) {
+            const titleMap = {
+                'dashboard': 'Dashboard',
+                'accounts': 'Accounts Management',
+                'transactions': 'Transactions',
+                'customers': 'Customer Management',
+                'updates': 'Updates & Announcements',
+                'settings': 'Settings'
+            };
+
+            const navbarTitle = document.querySelector('.navbar-title');
+            if (titleMap[page]) {
+                navbarTitle.textContent = `SecureBank - ${titleMap[page]}`;
+            }
+        }
+
+        // Dashboard Data Functions
+        async function loadDashboardData() {
+            try {
+                const statsResponse = await makeAuthenticatedRequest('/api/dashboard/stats');
+
+                if (statsResponse.ok) {
+                    const stats = await statsResponse.json();
+                    updateDashboardStats(stats);
+                }
+
+                const transactionsResponse = await makeAuthenticatedRequest('/api/dashboard/recent-transactions');
+
+                if (transactionsResponse.ok) {
+                    const transactions = await transactionsResponse.json();
+                    updateRecentTransactions(transactions.transactions || transactions);
+                }
+
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        function updateDashboardStats(stats) {
+            document.getElementById('totalCustomers').textContent = stats.totalCustomers?.toLocaleString() || '0';
+            document.getElementById('activeAccounts').textContent = stats.activeAccounts?.toLocaleString() || '0';
+            
+            const deposits = stats.totalDeposits || 0;
+            document.getElementById('totalDeposits').textContent = `$${(deposits / 1000000).toFixed(1)}M`;
+            
+            const loans = stats.loansGiven || 0;
+            document.getElementById('loansGiven').textContent = `$${(loans / 1000000).toFixed(1)}M`;
+        }
+
+        function updateRecentTransactions(transactions) {
+            const container = document.getElementById('transactionsTableContainer');
+            if (!container || !transactions) return;
+
+            if (transactions.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-exchange-alt"></i><p>No recent transactions found.</p></div>';
+                return;
+            }
+
+            const tableHTML = `
+                <table class="transaction-table">
+                    <thead>
+                        <tr>
+                            <th>Transaction ID</th>
+                            <th>Account</th>
+                            <th>Customer</th>
+                            <th>Type</th>
+                            <th>Amount</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${transactions.map(transaction => {
+                            const date = new Date(transaction.created_at).toLocaleString();
+                            const typeClass = transaction.transaction_type.toLowerCase();
+                            
+                            return `
+                                <tr>
+                                    <td>${transaction.transaction_id}</td>
+                                    <td>${transaction.account_number}</td>
+                                    <td>${transaction.customer_name || 'N/A'}</td>
+                                    <td><span class="transaction-type ${typeClass}">${transaction.transaction_type}</span></td>
+                                    <td>$${parseFloat(transaction.amount).toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                                    <td>${date}</td>
+                                    <td>${transaction.status}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = tableHTML;
+        }
+
+        // Utility Functions
+        function showAlert(message, type = 'info') {
+            const alertClass = `alert-${type}`;
+            const iconMap = {
+                'success': 'fas fa-check-circle',
+                'danger': 'fas fa-exclamation-triangle',
+                'warning': 'fas fa-exclamation-circle',
+                'info': 'fas fa-info-circle'
+            };
+            
+            loginAlert.innerHTML = `
+                <div class="alert ${alertClass}">
+                    <i class="${iconMap[type] || iconMap['info']}"></i>
+                    ${message}
+                </div>
+            `;
+        }
+
+        async function makeAuthenticatedRequest(url, options = {}) {
+            const token = localStorage.getItem('authToken');
+            
+            if (!token) {
+                handleLogout();
+                throw new Error('No authentication token');
+            }
+
+            const defaultOptions = {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                }
+            };
+
+            const response = await fetch(url, { ...options, ...defaultOptions });
+            
+            if (response.status === 401 || response.status === 403) {
+                handleLogout();
+                throw new Error('Session expired');
+            }
+
+            return response;
+        }
+
+        // Auto-refresh dashboard data every 30 seconds
+        setInterval(() => {
+            if (currentPage === 'dashboard' && currentUser) {
+                loadDashboardData();
+            }
+        }, 30000);
+
+        // Console information
+        console.log('🏦 SecureBank Management System - Initialized');
+        console.log('🔐 Default Login: admin / password');
+        console.log('🚀 Professional Banking Interface Ready');
+    </script>
+</body>
+</html>
